@@ -8,7 +8,6 @@ Hierarchy: **Section → Branch → Theme → Message**.
 
 - PHP 8.3+, Laravel 13
 - Inertia.js + Vue 3 + Tailwind CSS + Vite
-- SQLite by default (switch to MySQL/PostgreSQL in `.env` if needed)
 - Laravel Reverb (WebSockets: new messages, likes, notifications)
 - Laravel Breeze (registration / login)
 - Pest, Larastan (level 7), Rector, Pint
@@ -24,7 +23,7 @@ Hierarchy: **Section → Branch → Theme → Message**.
 
 ## Requirements
 
-- PHP 8.3+ with Laravel extensions (`pdo_sqlite` or your database driver)
+- PHP 8.3+ with Laravel extensions and a database driver
 - [Composer](https://getcomposer.org/)
 - Node.js and npm
 - For realtime: a separate Reverb process (port 8080 by default)
@@ -32,7 +31,7 @@ Hierarchy: **Section → Branch → Theme → Message**.
 ## Local setup
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/kruger1984/laravel_forum.git
 cd laravel_forum
 
 composer install
@@ -40,15 +39,7 @@ copy .env.example .env          # Windows: copy / Linux, macOS: cp .env.example 
 php artisan key:generate
 ```
 
-If you use SQLite (the default in `.env.example`):
-
-```bash
-# Windows PowerShell
-New-Item -ItemType File -Path database/database.sqlite -Force
-
-# Linux / macOS
-touch database/database.sqlite
-```
+Configure the database in `.env` (`DB_CONNECTION`, `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`). `.env` is not in the repository.
 
 ```bash
 php artisan migrate
@@ -118,7 +109,7 @@ composer lint
 This is a learning project. A minimal production checklist:
 
 1. `APP_ENV=production`, `APP_DEBUG=false`, a valid `APP_URL` and `APP_KEY`
-2. A real database, `php artisan migrate --force`
+2. Configure the database, then `php artisan migrate --force`
 3. `npm run build`, `php artisan storage:link`
 4. A queue worker (`queue:work`) and, if needed, Reverb under a process manager (Supervisor, etc.)
 5. Web server (Nginx / Apache) pointing at `public/`
