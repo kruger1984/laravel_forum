@@ -1,34 +1,91 @@
 # Laravel Forum
 
-A learning forum built with Laravel: sections, nested branches, topics, real-time messages, likes, complaints, roles, and notifications.
+![PHP](https://img.shields.io/badge/PHP-8.3+-777BB4?logo=php&logoColor=white)
+![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
+![Vue.js](https://img.shields.io/badge/Vue.js-3-4FC08D?logo=vuedotjs&logoColor=white)
+![Inertia.js](https://img.shields.io/badge/Inertia.js-2-9553E9?logo=inertia&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white)
+![Pest](https://img.shields.io/badge/tests-Pest-F28D1A)
+![PHPStan](https://img.shields.io/badge/Larastan-level_7-2A5EA7)
 
-Hierarchy: **Section → Branch → Theme → Message**.
+A full-stack discussion forum built with **Laravel 13**, **Inertia.js** and **Vue 3**, featuring real-time updates over WebSockets (Laravel Reverb), role-based access control, user mentions, likes, complaints moderation and an admin panel.
 
-## Stack
+Content is organised as a hierarchy: **Section → Branch (nested) → Theme → Message**.
 
-- PHP 8.3+, Laravel 13
-- Inertia.js + Vue 3 + Tailwind CSS + Vite
-- Laravel Reverb (WebSockets: new messages, likes, notifications)
-- Laravel Breeze (registration / login)
-- Pest, Larastan (level 7), Rector, Pint
+## Screenshots
+
+### Forum sections and branches
+![Forum sections and branches](docs/1.png)
+
+### Editing a branch (nested branches support)
+![Edit branch form](docs/2.png)
+
+### Admin panel — statistics
+![Admin panel statistics](docs/3.png)
+
+## Tech stack
+
+| Layer | Technologies |
+|-------|--------------|
+| Backend | PHP 8.3+, Laravel 13, Eloquent ORM, Form Requests, Policies, Queued Jobs, Events / Broadcasting |
+| Frontend | Vue 3, Inertia.js 2, Tailwind CSS, Vite, Ziggy |
+| Real-time | Laravel Reverb (WebSockets), Laravel Echo, Pusher protocol |
+| Auth | Laravel Breeze, Laravel Sanctum |
+| Media | Intervention Image (image upload and processing) |
+| Testing | Pest (Feature + Unit tests, factories with role states) |
+| Code quality | Larastan / PHPStan (level 7), Rector, Laravel Pint |
+| Tooling | Laravel Telescope, Log Viewer, Laravel Boost |
 
 ## Features
 
-- Registration, login, profile, and avatar
-- CRUD for sections, branches (including nested ones), and themes
-- Messages with mentions (`@userId`) and inline images
-- Likes and complaints on messages
-- Roles: `admin`, `editor`, section editor / branch editor
-- Notifications and an admin area (complaints, roles, users)
+- **Forum structure** — CRUD for sections, branches (including nested sub-branches) and themes; soft deletes for sections and branches
+- **Messages** — rich messages with inline images, replies and `@user` mentions
+- **Real-time** — new messages, likes and notifications are pushed instantly to connected users via WebSockets
+- **Likes and complaints** — users can like messages and report inappropriate content
+- **Notifications** — users are notified when they are mentioned or answered; unread counter in the header
+- **Roles and permissions** — `admin`, `editor`, section editor and branch editor, enforced through Laravel Policies
+- **Admin panel** — statistics dashboard, complaints moderation, role management and user management
+- **User profile** — personal account with avatar upload
 
-## Requirements
+## Architecture highlights
+
+- **Authorization via Policies** (`SectionPolicy`, `BranchPolicy`) with granular roles scoped to specific sections / branches
+- **Validation via Form Requests**, grouped by domain (`Branch`, `Message`, `Complaint`, `Role`, …)
+- **Broadcast events** (`StoreMessageEvent`, `StoreLikeEvent`, `StoreNotificationEvent`) for live UI updates
+- **Queued job** (`ProcessMessageJob`) for background message processing
+- **Service layer** (`NotificationService`) keeps notification logic out of controllers
+- **SPA-like UX without a separate API** — Inertia.js renders Vue pages directly from Laravel controllers
+- **Static analysis at Larastan level 7** and automated refactoring with Rector
+
+## Testing
+
+The project is covered by Pest tests:
+
+- **Authorization** — access rules for guests, users, editors and admins (sections, branches, admin area)
+- **Forum** — sections, branches and themes CRUD
+- **Messages** — storing messages, likes, complaints
+- **Images and avatars** — upload and validation
+- **Notifications** — marking notifications as read
+- **Unit** — `SectionPolicy`, `BranchPolicy`
+- **Auth / Profile** — registration, login, password reset, email verification
+
+```bash
+composer test          # run the test suite
+composer stan          # static analysis (Larastan, level 7)
+```
+
+---
+
+## Local setup
+
+### Requirements
 
 - PHP 8.3+ with Laravel extensions and a database driver
 - [Composer](https://getcomposer.org/)
 - Node.js and npm
 - For realtime: a separate Reverb process (port 8080 by default)
 
-## Local setup
+### Installation
 
 ```bash
 git clone https://github.com/kruger1984/laravel_forum.git
@@ -89,7 +146,7 @@ php artisan reverb:start
 | `/telescope` | Laravel Telescope |
 | `/log-viewer` | Log Viewer |
 
-## Tests and code quality
+### Tests and code quality
 
 ```bash
 composer test          # Pest
@@ -106,7 +163,7 @@ composer lint
 
 ## Production (short)
 
-This is a learning project. A minimal production checklist:
+A minimal production checklist:
 
 1. `APP_ENV=production`, `APP_DEBUG=false`, a valid `APP_URL` and `APP_KEY`
 2. Configure the database, then `php artisan migrate --force`
